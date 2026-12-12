@@ -1,8 +1,76 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Inicio";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<h1 class="mb-1">Panel de la biblioteca</h1>
+<p class="text-muted mb-4">
+    Sesión iniciada como <strong>@User.Identity?.Name</strong>.
+</p>
+
+<div class="row g-3">
+    <div class="col-12 col-md-4">
+        <div class="card h-100 stat-card">
+            <div class="card-body">
+                <div class="stat-value">@ViewData["Libros"]</div>
+                <div class="stat-label">Libros en el catálogo</div>
+                <div class="small text-muted mt-1">@ViewData["LibrosDisponibles"] con ejemplares disponibles</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100 stat-card">
+            <div class="card-body">
+                <div class="stat-value">@ViewData["PrestamosActivos"]</div>
+                <div class="stat-label">Préstamos activos</div>
+                <div class="small @(Convert.ToInt32(ViewData["PrestamosVencidos"]) > 0 ? "text-danger" : "text-muted") mt-1">
+                    @ViewData["PrestamosVencidos"] vencidos
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card h-100 stat-card">
+            <div class="card-body">
+                <div class="stat-value">@ViewData["EquiposDisponibles"]</div>
+                <div class="stat-label">Equipos disponibles</div>
+                <div class="small text-muted mt-1">de cómputo para asignar</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mt-4 mb-3">Servicios</h2>
+<div class="row g-3">
+    <div class="col-12 col-md-6 col-lg-3">
+        <a class="card service-card h-100 text-decoration-none" asp-controller="Libros" asp-action="Index">
+            <div class="card-body">
+                <h3 class="h6">Libros</h3>
+                <p class="small text-muted mb-0">Catálogo, préstamos y devoluciones.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+        <a class="card service-card h-100 text-decoration-none" asp-controller="Impresiones" asp-action="Index">
+            <div class="card-body">
+                <h3 class="h6">Impresiones</h3>
+                <p class="small text-muted mb-0">@ViewData["SolicitudesImpresion"] solicitudes registradas.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+        <a class="card service-card h-100 text-decoration-none" asp-controller="Papeleria" asp-action="Index">
+            <div class="card-body">
+                <h3 class="h6">Papelería</h3>
+                <p class="small text-muted mb-0">@ViewData["Productos"] productos en venta.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+        <a class="card service-card h-100 text-decoration-none" asp-controller="Equipos" asp-action="Index">
+            <div class="card-body">
+                <h3 class="h6">Equipos</h3>
+                <p class="small text-muted mb-0">Asignación y control de uso.</p>
+            </div>
+        </a>
+    </div>
 </div>

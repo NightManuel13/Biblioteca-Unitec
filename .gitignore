@@ -1,0 +1,41 @@
+# Freebuff Desktop (no se sube)
+.freebuff/
+TREE.md
+.cloud-attachments/
+
+# Compilación de .NET
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+
+# Archivos de Visual Studio Code
+.vscode/
+!.vscode/extensions.json
+
+# Registros y temporales
+*.log
+*.tmp
+*.bak
+
+# Base de datos local (SQL Server LocalDB o SQLite)
+*.mdf
+*.ldf
+*.db
+*.db-shm
+*.db-wal
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Secretos locales
+.env
+.env.*
