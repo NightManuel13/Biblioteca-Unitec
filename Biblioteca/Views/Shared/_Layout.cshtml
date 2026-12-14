@@ -7,6 +7,7 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/pages/tablas.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Biblioteca.styles.css" asp-append-version="true" />
 </head>
 <body>
@@ -28,6 +29,15 @@
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Libros" asp-action="Index">Libros</a>
                             </li>
+                            @if (User.IsInRole("Administrador") || User.IsInRole("Bibliotecario"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Prestamos" asp-action="Index">Préstamos</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Prestamos" asp-action="Index" asp-route-filtro="vencidos">Vencidos</a>
+                                </li>
+                            }
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Equipos" asp-action="Index">Equipos</a>
                             </li>

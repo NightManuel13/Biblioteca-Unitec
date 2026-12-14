@@ -1,8 +1,71 @@
+@model List<Bitacora>
 @{
     ViewData["Title"] = "Auditoría";
+    var acciones = (ViewData["Acciones"] as List<string>) ?? new List<string>();
 }
 
-<h1 class="h3">Auditoría</h1>
-<div class="alert alert-info">
-    Etapa 7 en construcción: bitácora de operaciones y reportes por servicio.
+<h1 class="h3 mb-3">Bitácora de auditoría</h1>
+
+<form method="get" class="row g-2 align-items-end mb-3">
+    <div class="col-12 col-md-3">
+        <label class="form-label small" for="usuario">Usuario</label>
+        <input id="usuario" name="usuario" value="@ViewData["Usuario"]" class="form-control" placeholder="Nombre" />
+    </div>
+    <div class="col-12 col-md-3">
+        <label class="form-label small" for="accion">Acción</label>
+        <select id="accion" name="accion" class="form-select">
+            <option value="">Todas</option>
+            @foreach (var a in acciones)
+            {
+                <option value="@a" selected="@(ViewData["Accion"] as string == a)">@a</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small" for="desde">Desde</label>
+        <input id="desde" name="desde" type="date" value="@ViewData["Desde"]" class="form-control" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label small" for="hasta">Hasta</label>
+        <input id="hasta" name="hasta" type="date" value="@ViewData["Hasta"]" class="form-control" />
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-unitec flex-grow-1">Filtrar</button>
+        <a class="btn btn-outline-secondary" asp-action="Exportar"
+           asp-route-usuario="@ViewData["Usuario"]" asp-route-accion="@ViewData["Accion"]"
+           asp-route-desde="@ViewData["Desde"]" asp-route-hasta="@ViewData["Hasta"]">CSV</a>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover align-middle tabla-modulo">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Usuario</th>
+                <th>Acción</th>
+                <th>Detalle</th>
+                <th>IP</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No hay registros con esos filtros.</td>
+                </tr>
+            }
+            @foreach (var b in Model)
+            {
+                <tr>
+                    <td class="text-nowrap">@b.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td>@b.Usuario</td>
+                    <td>@b.Accion</td>
+                    <td class="text-muted">@b.Detalle</td>
+                    <td class="text-muted small">@b.Ip</td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>
+<p class="text-muted small">Se muestran los 200 registros más recientes. Use el botón CSV para la lista completa.</p>

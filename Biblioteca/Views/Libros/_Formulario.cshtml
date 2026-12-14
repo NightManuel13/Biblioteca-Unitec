@@ -1,0 +1,43 @@
+@model Libro
+@{
+    var prestados = (ViewData["Prestados"] as int?) ?? 0;
+}
+
+<div class="row g-3">
+    <div class="col-12 col-md-6">
+        <label asp-for="Titulo" class="form-label"></label>
+        <input asp-for="Titulo" class="form-control" />
+        <span asp-validation-for="Titulo" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="Autor" class="form-label"></label>
+        <input asp-for="Autor" class="form-control" />
+        <span asp-validation-for="Autor" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-5">
+        <label asp-for="Categoria" class="form-label"></label>
+        <input asp-for="Categoria" class="form-control" />
+        <span asp-validation-for="Categoria" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-3">
+        <label asp-for="Anio" class="form-label"></label>
+        <input asp-for="Anio" class="form-control" />
+        <span asp-validation-for="Anio" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-2">
+        <label asp-for="CantidadTotal" class="form-label"></label>
+        <input asp-for="CantidadTotal" class="form-control" type="number" min="0" />
+        <span asp-validation-for="CantidadTotal" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-2">
+        <label asp-for="CantidadDisponible" class="form-label"></label>
+        <input asp-for="CantidadDisponible" class="form-control" type="number" min="0" />
+        <span asp-validation-for="CantidadDisponible" class="text-danger small"></span>
+    </div>
+    @if (prestados > 0)
+    {
+        <div class="col-12">
+            <p class="text-muted small mb-0">Este libro tiene @prestados préstamo(s) activo(s).</p>
+        </div>
+    }
+</div>

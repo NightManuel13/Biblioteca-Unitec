@@ -1,8 +1,91 @@
 @{
     ViewData["Title"] = "Papelería";
+    var productos = (ViewData["Productos"] as List<Producto>) ?? new List<Producto>();
+    var ventas = (ViewData["Ventas"] as List<Venta>) ?? new List<Venta>();
+    var esPersonal = User.IsInRole("Administrador") || User.IsInRole("Bibliotecario");
 }
 
-<h1 class="h3">Papelería y librería</h1>
-<div class="alert alert-info">
-    Etapa 6 en construcción: catálogo, ventas e inventario.
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Papelería</h1>
+    @if (esPersonal)
+    {
+        <a class="btn btn-unitec" asp-action="Vender">Nueva venta</a>
+    }
+</div>
+
+<partial name="_Mensajes" />
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Productos en venta</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle tabla-modulo mb-0">
+                    <thead>
+                        <tr>
+                            <th>Producto</th>
+                            <th>Categoría</th>
+                            <th class="text-end">Precio</th>
+                            <th class="text-center">Existencias</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in productos)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@p.Nombre</td>
+                                <td>@(p.Categoria ?? "—")</td>
+                                <td class="text-end">C$ @p.Precio.ToString("N2")</td>
+                                <td class="text-center">
+                                    @if (p.Existencias == 0)
+                                    {
+                                        <span class="badge bg-danger">Agotado</span>
+                                    }
+                                    else
+                                    {
+                                        @p.Existencias
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Últimas ventas</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle tabla-modulo mb-0">
+                    <thead>
+                        <tr>
+                            <th>Comprobante</th>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th class="text-end">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (ventas.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">Sin ventas registradas.</td>
+                            </tr>
+                        }
+                        @foreach (var v in ventas)
+                        {
+                            <tr>
+                                <td class="small">@v.Comprobante</td>
+                                <td class="small">@v.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="small">@(v.Usuario?.Carne ?? "Cliente general")</td>
+                                <td class="text-end">C$ @v.Total.ToString("N2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>

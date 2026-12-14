@@ -1,8 +1,182 @@
+@model ImpresionViewModel
 @{
     ViewData["Title"] = "Impresiones";
+    var esPersonal = User.IsInRole("Administrador") || User.IsInRole("Bibliotecario");
+    var tarifa = Model.Tarifa;
 }
 
-<h1 class="h3">Impresiones y fotocopias</h1>
-<div class="alert alert-info">
-    Etapa 5 en construcción: tarifas, cálculo de costo y estados.
+<h1 class="h3 mb-3">Impresiones y fotocopias</h1>
+<partial name="_Mensajes" />
+
+<div class="row g-3">
+    @if (esPersonal)
+    {
+        <div class="col-12 col-lg-4">
+            <form asp-action="Nueva" method="post" class="card card-body shadow-sm">
+                <h2 class="h6 mb-3">Nueva solicitud</h2>
+
+                <div class="mb-2">
+                    <label asp-for="Carne" class="form-label small"></label>
+                    <input asp-for="Carne" class="form-control" placeholder="Ej.: EST-001" />
+                </div>
+
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <label asp-for="Paginas" class="form-label small"></label>
+                        <input asp-for="Paginas" class="form-control" type="number" min="1"
+                               data-tarifa-bn="@tarifa?.PrecioPaginaBlancoNegro"
+                               data-tarifa-color="@tarifa?.PrecioPaginaColor"
+                               data-tarifa-bn-doble="@tarifa?.PrecioPaginaBlancoNegroDobleCara"
+                               data-tarifa-color-doble="@tarifa?.PrecioPaginaColorDobleCara" id="paginas" />
+                    </div>
+                    <div class="col-6">
+                        <label asp-for="Copias" class="form-label small"></label>
+                        <input asp-for="Copias" class="form-control" type="number" min="1" id="copias" />
+                    </div>
+                </div>
+
+                <div class="form-check">
+                    <input asp-for="Color" class="form-check-input" id="color" />
+                    <label asp-for="Color" class="form-check-label small"></label>
+                </div>
+                <div class="form-check mb-3">
+                    <input asp-for="DobleCara" class="form-check-input" id="doble" />
+                    <label asp-for="DobleCara" class="form-check-label small"></label>
+                </div>
+
+                <div class="alert alert-light border small">
+                    Costo estimado: <strong id="costo">C$ 0.00</strong>
+                    <div class="text-muted">Páginas × copias × tarifa (RN-07).</div>
+                </div>
+
+                <button type="submit" class="btn btn-unitec btn-sm">Registrar solicitud</button>
+            </form>
+        </div>
+    }
+
+    <div class="col-12 @(esPersonal ? "col-lg-8" : "")">
+        <div class="card shadow-sm">
+            <div class="card-header fw-semibold">Solicitudes recientes</div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle tabla-modulo mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Usuario</th>
+                            <th class="text-center">Pág. × copias</th>
+                            <th>Tipo</th>
+                            <th class="text-end">Costo</th>
+                            <th>Pago</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Solicitudes.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">Sin solicitudes registradas.</td>
+                            </tr>
+                        }
+                        @foreach (var s in Model.Solicitudes)
+                        {
+                            <tr>
+                                <td>@s.Id</td>
+                                <td>@s.Usuario?.Carne</td>
+                                <td class="text-center">@s.Paginas × @s.Copias</td>
+                                <td>@(s.Color ? "Color" : "B/N") @(s.DobleCara ? ", doble cara" : "")</td>
+                                <td class="text-end">C$ @s.Costo.ToString("N2")</td>
+                                <td>
+                                    @if (s.Pagado)
+                                    {
+                                        <span class="badge bg-success">Pagado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Pendiente</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (s.Estado)
+                                    {
+                                        case EstadoImpresion.Pendiente:
+                                            <span class="badge bg-secondary">Pendiente</span>
+                                            break;
+                                        case EstadoImpresion.EnProceso:
+                                            <span class="badge bg-primary">En proceso</span>
+                                            break;
+                                        case EstadoImpresion.Completada:
+                                            <span class="badge bg-success">Completada</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-danger">Cancelada</span>
+                                            break;
+                                    }
+                                </td>
+                                <td class="text-end">
+                                    @if (esPersonal && s.Estado != EstadoImpresion.Completada && s.Estado != EstadoImpresion.Cancelada)
+                                    {
+                                        <div class="d-flex gap-1 justify-content-end">
+                                            @if (!s.Pagado)
+                                            {
+                                                <form asp-action="Pagar" asp-route-id="@s.Id" method="post">
+                                                    <button type="submit" class="btn btn-sm btn-outline-success">Cobrar</button>
+                                                </form>
+                                            }
+                                            @if (s.Estado == EstadoImpresion.Pendiente)
+                                            {
+                                                <form asp-action="Estado" asp-route-id="@s.Id" asp-route-estado="EnProceso" method="post">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">Procesar</button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                <form asp-action="Estado" asp-route-id="@s.Id" asp-route-estado="Completada" method="post">
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">Completar</button>
+                                                </form>
+                                            }
+                                            <form asp-action="Estado" asp-route-id="@s.Id" asp-route-estado="Cancelada" method="post">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Cancelar</button>
+                                            </form>
+                                        </div>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const paginas = document.getElementById('paginas');
+            const copias = document.getElementById('copias');
+            const color = document.getElementById('color');
+            const doble = document.getElementById('doble');
+            const salida = document.getElementById('costo');
+            if (!paginas || !copias || !salida) return;
+
+            function calcular() {
+                const p = Number(paginas.value) || 0;
+                const c = Number(copias.value) || 0;
+                const esColor = color.checked;
+                const esDoble = doble.checked;
+                const precio = esColor
+                    ? (esDoble ? Number(paginas.dataset.tarifaColorDoble) : Number(paginas.dataset.tarifaColor))
+                    : (esDoble ? Number(paginas.dataset.tarifaBnDoble) : Number(paginas.dataset.tarifaBn));
+                const total = (precio || 0) * p * c;
+                salida.textContent = 'C$ ' + total.toFixed(2);
+            }
+
+            [paginas, copias, color, doble].forEach(function (el) {
+                el.addEventListener('input', calcular);
+                el.addEventListener('change', calcular);
+            });
+            calcular();
+        })();
+    </script>
+}

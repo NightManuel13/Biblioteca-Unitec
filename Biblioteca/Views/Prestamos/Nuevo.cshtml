@@ -1,0 +1,51 @@
+@model NuevoPrestamoViewModel
+@{
+    ViewData["Title"] = "Nuevo préstamo";
+}
+
+<h1 class="h3 mb-3">Nuevo préstamo</h1>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <form asp-action="Nuevo" method="post" class="card card-body shadow-sm">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Carne" class="form-label"></label>
+                <input asp-for="Carne" class="form-control" placeholder="Ej.: EST-001" autofocus />
+                <span asp-validation-for="Carne" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="LibroId" class="form-label"></label>
+                <select asp-for="LibroId" class="form-select">
+                    <option value="">Seleccione un libro disponible</option>
+                    @foreach (var libro in Model.LibrosDisponibles)
+                    {
+                        <option value="@libro.Id">@libro.Titulo — @libro.Autor (@libro.CantidadDisponible disp.)</option>
+                    }
+                </select>
+                <span asp-validation-for="LibroId" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Observacion" class="form-label"></label>
+                <input asp-for="Observacion" class="form-control" />
+            </div>
+
+            <div class="alert alert-info small mb-3">
+                Plazo de devolución: <strong>@Model.PlazoDias día(s)</strong>.
+                El sistema valida el carné y la mora antes de prestar (RN-01).
+            </div>
+
+            <div>
+                <button type="submit" class="btn btn-unitec">Registrar préstamo</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

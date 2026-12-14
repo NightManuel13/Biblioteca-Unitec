@@ -76,14 +76,25 @@ El controller valida, llama al servicio y devuelve la vista. Las reglas de negoc
 ## Etapas
 
 - [x] Etapa 0: base del proyecto, login por roles, base de datos y datos de prueba
-- [ ] Etapa 1: catálogo de libros
-- [ ] Etapa 2: préstamo y devolución de libros
-- [ ] Etapa 4: equipos de cómputo
-- [ ] Etapa 5: impresiones
-- [ ] Etapa 6: papelería
-- [ ] Etapa 3: préstamos vencidos
-- [ ] Etapa 7: auditoría y reportes
+- [x] Etapa 1: catálogo de libros (buscar, filtrar, crear, editar, eliminar)
+- [x] Etapa 2: préstamo y devolución de libros
+- [x] Etapa 3: préstamos vencidos
+- [x] Etapa 4: equipos de cómputo (asignar y devolver)
+- [x] Etapa 5: impresiones (costo, pago y estados)
+- [x] Etapa 6: papelería (venta con descuento de inventario)
+- [x] Etapa 7: auditoría con filtros y exportación CSV
 - [ ] Etapa 8: pruebas y manual de usuario
+
+## Release 1
+
+Las cuatro reglas principales ya se pueden probar desde la app:
+
+- Libros: buscar, filtrar, registrar, editar y eliminar.
+- Préstamos: crear, devolver y ver vencidos. Un carné con mora no recibe préstamo.
+- Equipos: asignar y devolver. Con incidencia, el equipo pasa a mantenimiento.
+- Impresiones: costo calculado, cobro y cambio de estado. No se imprime sin pago.
+- Papelería: venta con descuento de existencias y comprobante.
+- Auditoría: bitácora con filtros y exportación a CSV.
 
 ## Equipo
 

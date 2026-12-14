@@ -14,6 +14,9 @@ builder.Services.AddDbContext<BibliotecaContext>(options =>
 builder.Services.AddScoped<CarnetService>();
 builder.Services.AddScoped<PrestamoLibroService>();
 builder.Services.AddScoped<BitacoraService>();
+builder.Services.AddScoped<EquipoService>();
+builder.Services.AddScoped<ImpresionService>();
+builder.Services.AddScoped<VentaService>();
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>

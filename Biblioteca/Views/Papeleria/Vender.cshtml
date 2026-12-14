@@ -1,0 +1,105 @@
+@model VentaViewModel
+@{
+    ViewData["Title"] = "Nueva venta";
+}
+
+<h1 class="h3 mb-3">Nueva venta de papelería</h1>
+<partial name="_Mensajes" />
+
+<form asp-action="Vender" method="post">
+    <div class="row g-3">
+        <div class="col-12 col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header fw-semibold">Productos</div>
+                <div class="table-responsive">
+                    <table class="table align-middle tabla-modulo mb-0">
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th class="text-end">Precio</th>
+                                <th class="text-center">Existencias</th>
+                                <th class="text-center" style="width: 140px;">Cantidad</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.Productos.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No hay productos con existencias.</td>
+                                </tr>
+                            }
+                            @for (var i = 0; i < Model.Productos.Count; i++)
+                            {
+                                var p = Model.Productos[i];
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @p.Nombre
+                                        <input type="hidden" name="ProductoIds" value="@p.Id" />
+                                    </td>
+                                    <td class="text-end">C$ @p.Precio.ToString("N2")</td>
+                                    <td class="text-center">@p.Existencias</td>
+                                    <td class="text-center">
+                                        <input type="number" name="Cantidades" value="0" min="0" max="@p.Existencias"
+                                               class="form-control form-control-sm text-center cantidad"
+                                               data-precio="@p.Precio" data-existencias="@p.Existencias" />
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="card card-body shadow-sm">
+                <h2 class="h6 mb-3">Cobro</h2>
+                <div class="mb-2">
+                    <label asp-for="Carne" class="form-label small"></label>
+                    <input asp-for="Carne" class="form-control" placeholder="Opcional" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Observacion" class="form-label small"></label>
+                    <input asp-for="Observacion" class="form-control" />
+                </div>
+
+                <div class="d-flex justify-content-between border-top pt-2 mb-3">
+                    <span>Total</span>
+                    <strong id="total">C$ 0.00</strong>
+                </div>
+
+                <div class="alert alert-light border small mb-3">
+                    La venta no puede superar las existencias (RN-10).
+                </div>
+
+                <button type="submit" class="btn btn-unitec">Registrar venta</button>
+                <a class="btn btn-outline-secondary mt-2" asp-action="Index">Cancelar</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        (function () {
+            const cantidades = document.querySelectorAll('.cantidad');
+            const total = document.getElementById('total');
+            if (!total) return;
+
+            function recalcular() {
+                let suma = 0;
+                cantidades.forEach(function (input) {
+                    let valor = Number(input.value) || 0;
+                    const max = Number(input.dataset.existencias) || 0;
+                    if (valor > max) { valor = max; input.value = max; }
+                    if (valor < 0) { valor = 0; input.value = 0; }
+                    suma += valor * Number(input.dataset.precio || 0);
+                });
+                total.textContent = 'C$ ' + suma.toFixed(2);
+            }
+
+            cantidades.forEach(function (input) { input.addEventListener('input', recalcular); });
+            recalcular();
+        })();
+    </script>
+}

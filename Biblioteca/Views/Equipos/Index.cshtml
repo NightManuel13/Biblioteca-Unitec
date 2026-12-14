@@ -1,8 +1,137 @@
+@model AsignacionEquipoViewModel
 @{
     ViewData["Title"] = "Equipos";
+    var equipos = (ViewData["Equipos"] as List<Equipo>) ?? new List<Equipo>();
+    var asignaciones = (ViewData["Asignaciones"] as List<AsignacionEquipo>) ?? new List<AsignacionEquipo>();
+    var esPersonal = User.IsInRole("Administrador") || User.IsInRole("Bibliotecario");
 }
 
-<h1 class="h3">Equipos de cómputo</h1>
-<div class="alert alert-info">
-    Etapa 4 en construcción: registro, asignación y devolución de equipos.
+<h1 class="h3 mb-3">Equipos de cómputo</h1>
+<partial name="_Mensajes" />
+
+<div class="row g-3">
+    <div class="col-12 col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Inventario</span>
+                @if (esPersonal)
+                {
+                    <a class="btn btn-sm btn-outline-primary" asp-action="Crear">Registrar equipo</a>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle tabla-modulo mb-0">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th>Activo</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var e in equipos)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@e.Codigo</td>
+                                <td>@e.Descripcion</td>
+                                <td>
+                                    @switch (e.Estado)
+                                    {
+                                        case EstadoEquipo.Disponible:
+                                            <span class="badge bg-success">Disponible</span>
+                                            break;
+                                        case EstadoEquipo.EnUso:
+                                            <span class="badge bg-primary">En uso</span>
+                                            break;
+                                        default:
+                                            <span class="badge bg-warning text-dark">En mantenimiento</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>@(e.Activo ? "Sí" : "No")</td>
+                                <td class="text-end">
+                                    @if (esPersonal)
+                                    {
+                                        <a class="btn btn-sm btn-outline-secondary" asp-action="Editar" asp-route-id="@e.Id">Editar</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    @if (esPersonal)
+    {
+        <div class="col-12 col-lg-4">
+            <form asp-action="Asignar" method="post" class="card card-body shadow-sm">
+                <h2 class="h6 mb-3">Asignar equipo</h2>
+                <div class="mb-2">
+                    <label asp-for="Carne" class="form-label small"></label>
+                    <input asp-for="Carne" class="form-control" placeholder="Ej.: EST-001" />
+                </div>
+                <div class="mb-3">
+                    <label asp-for="EquipoId" class="form-label small"></label>
+                    <select asp-for="EquipoId" class="form-select">
+                        <option value="">Seleccione un equipo disponible</option>
+                        @foreach (var e in Model.Disponibles)
+                        {
+                            <option value="@e.Id">@e.Codigo — @e.Descripcion</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-unitec btn-sm">Asignar</button>
+            </form>
+        </div>
+    }
+</div>
+
+<h2 class="h5 mt-4 mb-2">Equipos en uso</h2>
+<div class="table-responsive">
+    <table class="table table-hover align-middle tabla-modulo">
+        <thead>
+            <tr>
+                <th>Equipo</th>
+                <th>Carné</th>
+                <th>Usuario</th>
+                <th>Desde</th>
+                <th class="text-end">Devolución</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (asignaciones.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">No hay equipos asignados ahora.</td>
+                </tr>
+            }
+            @foreach (var a in asignaciones)
+            {
+                <tr>
+                    <td class="fw-semibold">@a.Equipo?.Codigo</td>
+                    <td>@a.Usuario?.Carne</td>
+                    <td>@a.Usuario?.Nombre</td>
+                    <td>@a.FechaInicio.ToString("dd/MM/yyyy HH:mm")</td>
+                    <td class="text-end">
+                        @if (esPersonal)
+                        {
+                            <form asp-action="Devolver" asp-route-id="@a.Id" method="post" class="d-flex gap-1 justify-content-end">
+                                <input name="incidencia" class="form-control form-control-sm" style="max-width: 140px"
+                                       placeholder="Incidencia" />
+                                <div class="form-check form-check-inline ms-1">
+                                    <input class="form-check-input" type="checkbox" name="mantenimiento" value="true" id="man-@a.Id" />
+                                    <label class="form-check-label small" for="man-@a.Id">Mant.</label>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-success">Devolver</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
 </div>

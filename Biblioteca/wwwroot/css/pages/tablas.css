@@ -1,0 +1,28 @@
+/* Estilos de los módulos del Release 1 */
+.tabla-modulo thead th {
+  background-color: #f3f6fa;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #4a5a6a;
+  white-space: nowrap;
+}
+
+.tabla-modulo td {
+  font-size: 0.9375rem;
+}
+
+.nav-pills .nav-link {
+  color: #0b2b4c;
+  border: 1px solid #d7dee7;
+}
+
+.nav-pills .nav-link.active {
+  background-color: #0b2b4c;
+  border-color: #0b2b4c;
+  color: #fff;
+}
+
+.nav-pills .nav-link.active .badge {
+  color: #0b2b4c !important;
+}
